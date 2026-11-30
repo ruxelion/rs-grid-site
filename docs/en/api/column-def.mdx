@@ -14,6 +14,8 @@ pub struct ColumnDef {
     pub editor: Option<CellEditor>,
     pub validator: Option<CellValidator>,
     pub rules: Vec<ValidationRule>,
+    pub row_drag: bool,
+    // …
 }
 ```
 
@@ -26,6 +28,7 @@ pub struct ColumnDef {
 | `editor` | `Option<CellEditor>` | Editor type (`None` = default text input) |
 | `validator` | `Option<CellValidator>` | Legacy validator, kept for backward compatibility. Prefer `rules` for new code — see [Validation](/features/validation) |
 | `rules` | `Vec<ValidationRule>` | Declarative validation rules, checked in order before `validator` |
+| `row_drag` | `bool` | Show a [row-drag](/features/row-drag) handle at the start of the cells (`.with_row_drag()`) |
 
 ### Constructor
 

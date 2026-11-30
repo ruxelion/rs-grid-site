@@ -1,0 +1,109 @@
+---
+title: Row Drag
+description: Move rows by dragging a handle — reorder a flat grid, or reorder and reparent rows in tree mode, with undo and a callback to persist the order.
+---
+
+## Overview
+
+A column can show a **drag handle** (six dots) at the start of each cell,
+like AG Grid's `rowDrag`. Dragging it moves the row:
+
+- in a flat grid, the row is inserted above or below the row under the
+  pointer;
+- in [tree mode](/features/tree-data), it can be placed before or after a
+  row (becoming its sibling) or dropped **inside** a row (becoming its first
+  child — the target expands). Its whole subtree moves with it.
+
+The grid keeps its own arrangement of the rows ("managed" dragging): the
+data source is never modified, so every data source works. Moves are
+undoable (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) and the host is notified so it can
+persist the new order.
+
+## Enabling the handle
+
+```rust
+use rs_grid_core::column::ColumnDef;
+
+let columns = vec![
+    ColumnDef::new("name", "Name", 260.0).with_row_drag(),
+    ColumnDef::new("qty", "Quantity", 120.0),
+];
+```
+
+The handle sits before the cell content (and before the tree indentation
+and chevron when it is the tree column).
+
+## When moves are disabled
+
+The handle is greyed out and does nothing while:
+
+- a **sort** is active — the displayed order is not the rows' own order;
+- a **filter** is active;
+- the model is server-side, or above the client-side limit (1 million rows).
+
+Clearing the sort shows the arranged order again. A drop onto the row
+itself, into its own subtree, or one that would change nothing is ignored
+(no indicator is shown there).
+
+## Interactions
+
+| Gesture | Effect |
+|---|---|
+| Press on the handle and move | Starts the drag: the row is dimmed, a ghost follows the pointer |
+| Upper / lower half of a row (flat grid) | Insert above / below it (a line shows where) |
+| Upper / lower quarter of a row (tree) | Insert before / after it, as its sibling (the line is indented to that level) |
+| Middle of a row (tree) | Drop inside it, as its first child (the row is highlighted like a selection; a collapsed group expands on drop) |
+| Over the row's own children | Not allowed: the ghost is outlined in red and the cursor shows `not-allowed` |
+| Near the top / bottom edge | Auto-scroll |
+| <kbd>Escape</kbd> | Cancel the drag |
+
+The selection follows the moved row.
+
+## Command
+
+```rust
+use rs_grid_core::{commands::GridCommand, row_move::RowDropTarget};
+
+state.apply(GridCommand::MoveRow {
+    row: 4,                              // physical row index
+    target: RowDropTarget::Before(0),    // or After(t), Inside(t) (tree only)
+});
+```
+
+Rows are addressed by their **physical** index. `GridState::row_drop_target(row, vy)`
+returns the target a pointer at viewport-y `vy` would produce.
+
+## Persisting the order
+
+```rust
+gc.set_on_rows_reordered({
+    let gc = gc.clone();
+    move || {
+        let order: Vec<u64> = gc.row_order();          // physical rows, arranged order
+        let parent = gc.row_parent(42);                // tree mode: effective parent
+        save(order /* , parents */);
+    }
+});
+```
+
+The callback also fires on undo / redo of a move. `gc.move_row(row, target)`
+moves a row programmatically.
+
+## Theming
+
+| CSS Variable | Theme field | Default | Description |
+|---|---|---|---|
+| `--rs-grid-row-drag-handle-width` | `row_drag_handle_width` | `20px` | Width of the handle slot |
+| `--rs-grid-row-drag-dot-size` | `row_drag_dot_size` | `2.5px` | Diameter of the handle's dots |
+| `--rs-grid-row-drag-handle-color` | `row_drag_handle_color` | `rgb(148,163,184)` (light) | Handle dots |
+| `--rs-grid-row-drag-handle-disabled-color` | `row_drag_handle_disabled_color` | `rgba(148,163,184,0.35)` (light) | Handle dots while moves are disabled |
+| `--rs-grid-row-drop-indicator` | `row_drop_indicator` | `rgba(33,150,243,0.85)` (light, = selection border) | Drop line on the boundary the row lands on |
+| `--rs-grid-row-drop-line-width` | `row_drop_line_width` | `2px` | Width of the drop line / outline |
+| `--rs-grid-row-drop-forbidden` | `row_drop_forbidden` | `rgb(220,38,38)` | Ghost outline when the row cannot be dropped there (over its own descendants) |
+
+The ghost reuses the column-drag variables (`--rs-grid-drag-ghost-*`).
+The row being dragged is shown semi-transparent, gutter number included:
+
+| CSS Variable | Theme field | Default | Description |
+|---|---|---|---|
+| `--rs-grid-row-drag-source-opacity` | `row_drag_source_opacity` | `0.5` | Opacity of the dragged row — and of a dragged column (`0`–`1`) |

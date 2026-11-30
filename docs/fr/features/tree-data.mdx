@@ -1,0 +1,147 @@
+---
+title: Données hiérarchiques
+description: Lignes parent/enfant dans une seule grille — chevrons pour déplier/replier, indentation par niveau, tri par niveau et filtre qui garde les ancêtres visibles.
+---
+
+## Présentation
+
+Le mode arbre affiche des lignes parent/enfant dans une seule grille, comme
+le *tree data* d'AG Grid :
+
+- un chevron dans la colonne de l'arbre déplie ou replie une ligne ;
+- chaque niveau est indenté ;
+- le tri s'applique **dans chaque niveau** — les enfants restent toujours
+  sous leur parent ;
+- le filtre garde chaque ligne qui correspond, avec ses ancêtres (dépliés,
+  pour que la ligne soit visible) et ses descendants.
+
+Les lignes démarrent **repliées** (seules les racines sont visibles), sauf
+configuration contraire.
+
+## Déclarer les parents
+
+Une ligne désigne son parent via `DataSource::parent`, qui renvoie
+l'**indice physique** du parent (sa position dans la source de données).
+L'implémentation par défaut renvoie `None` : les sources plates ne changent
+pas.
+
+Avec `VecDataSource`, le parent se règle sur chaque `RowRecord` :
+
+```rust
+use rs_grid_core::row::RowRecord;
+
+let mut site = RowRecord::new(0);
+site.set("name", "Site 1");
+
+let mut warehouse = RowRecord::new(1);
+warehouse.set("name", "Entrepôt 1.1").set_parent(Some(0)); // enfant de la ligne 0
+
+let mut item = RowRecord::new(2);
+item.set("name", "Article 1.1.1").set_parent(Some(1));      // enfant de la ligne 1
+```
+
+Une source personnalisée surcharge la méthode du trait :
+
+```rust
+impl DataSource for MySource {
+    // …
+    fn parent(&self, row: u64) -> Option<u64> {
+        self.parent_index[row as usize]
+    }
+}
+```
+
+Un lien invalide ne provoque jamais de panique : un parent hors limites, la
+ligne elle-même ou un cycle sont traités comme `None` (la ligne devient une
+racine).
+
+## Activer le mode arbre
+
+```rust
+use rs_grid_core::{model::GridModelBuilder, tree::ExpandDepth};
+
+let model = GridModelBuilder::new(columns, Box::new(VecDataSource::new(rows)))
+    .tree_data(true)
+    .tree_column("name")                              // défaut : première colonne
+    .default_expanded_depth(ExpandDepth::Levels(1))   // défaut : ExpandDepth::None
+    .build();
+```
+
+| `ExpandDepth` | État initial |
+|---|---|
+| `None` (défaut) | Tout replié — seules les racines sont visibles |
+| `All` | Tout déplié |
+| `Levels(n)` | Lignes de profondeur inférieure à `n` dépliées (`Levels(1)` montre les racines et leurs enfants) |
+
+Le mode arbre s'applique aux modèles **côté client**, dans la limite du tri
+côté client (1 million de lignes). Les modèles côté serveur et les jeux plus
+grands restent plats ; le chargement paresseux des enfants n'est pas pris en
+charge.
+
+## Interactions
+
+| Action | Effet |
+|---|---|
+| Clic sur le chevron | Déplie / replie la ligne |
+| <kbd>→</kbd> dans la colonne de l'arbre | Déplie un parent replié (sinon passe à la cellule suivante) |
+| <kbd>←</kbd> dans la colonne de l'arbre | Replie un parent déplié, sinon remonte à la ligne parente |
+| <kbd>Entrée</kbd> dans la colonne de l'arbre | Bascule la ligne |
+
+Ces touches n'agissent que sur une cellule sélectionnée seule dans la
+colonne de l'arbre ; ailleurs, elles gardent leur sens habituel. Un
+double-clic sur un chevron n'ouvre jamais l'éditeur.
+
+Quand des lignes sont dépliées ou repliées, la sélection reste sur sa ligne ;
+une ligne sélectionnée qui disparaît passe à son ancêtre visible le plus
+proche.
+
+## Commandes
+
+```rust
+SetTreeData(bool)                          // mode arbre on/off
+ToggleRowExpanded(u64)                     // indice de ligne physique
+SetRowExpanded { row: u64, expanded: bool } // indice de ligne physique
+ExpandAll
+CollapseAll
+```
+
+Les lignes sont désignées par leur indice **physique**, qui ne change pas
+quand la grille est triée, filtrée ou repliée. Ces commandes ne s'annulent
+pas.
+
+Depuis la couche web :
+
+```rust
+gc.expand_all();
+gc.collapse_all();
+gc.set_row_expanded(physical_row, true);
+gc.toggle_row_expanded(physical_row);
+gc.is_row_expanded(physical_row);   // -> bool
+gc.visible_row_count();             // lignes actuellement affichées
+gc.set_on_row_expansion_changed(|| { /* mémoriser l'état, rafraîchir des compteurs */ });
+```
+
+## Tri et filtre
+
+- **Tri** — les lignes sœurs suivent le tri actif ; la hiérarchie n'est
+  jamais aplatie.
+- **Filtre** — une ligne est affichée si elle correspond, si l'un de ses
+  descendants correspond (ses ancêtres sont alors dépliés automatiquement),
+  ou si l'un de ses ancêtres correspond (un parent qui correspond garde tout
+  son sous-arbre). Le dépliage automatique est temporaire : retirer le filtre
+  rétablit l'état de repli d'avant.
+- **Cases à cocher** — « tout cocher » ne coche que les lignes affichées ;
+  les enfants cachés sous un parent replié restent décochés. Cocher un parent
+  ne coche pas ses enfants.
+
+## Thème
+
+| Variable CSS | Champ Theme | Défaut | Description |
+|---|---|---|---|
+| `--rs-grid-tree-indent` | `tree_indent` | `22px` | Indentation par niveau, aussi la largeur de l'emplacement du chevron |
+| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `rgba(24,29,31,0.7)` (clair) | Couleur du chevron — la même que l'icône de filtre de l'en-tête |
+
+Les lignes sans enfants gardent un emplacement de chevron vide pour que les
+lignes sœurs restent alignées.
+
+Le chevron est dimensionné d'après l'icône de filtre de l'en-tête (`--rs-grid-header-filter-icon-size`) et tracé avec la même épaisseur de trait : les deux forment une même famille d'icônes.

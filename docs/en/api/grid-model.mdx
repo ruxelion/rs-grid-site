@@ -108,6 +108,9 @@ impl GridModelBuilder {
     pub fn selectable(self, v: bool) -> Self;       // default true
     pub fn column_reorderable(self, v: bool) -> Self; // default true
     pub fn invalid_edit_mode(self, m: InvalidEditMode) -> Self; // default Revert
+    pub fn tree_data(self, v: bool) -> Self;        // default false — see Tree Data
+    pub fn tree_column(self, key: impl Into<String>) -> Self; // default: first column
+    pub fn default_expanded_depth(self, d: ExpandDepth) -> Self; // default ExpandDepth::None
     pub fn build(self) -> GridModel;
 }
 ```

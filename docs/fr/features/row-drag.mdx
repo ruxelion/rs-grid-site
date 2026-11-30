@@ -1,0 +1,114 @@
+---
+title: Déplacer des lignes
+description: Déplacer des lignes en glissant une poignée — réordonner une grille plate, ou réordonner et changer de parent en mode arbre, avec annulation et un callback pour mémoriser l'ordre.
+---
+
+## Présentation
+
+Une colonne peut afficher une **poignée** (six points) au début de chaque
+cellule, comme le `rowDrag` d'AG Grid. La faire glisser déplace la ligne :
+
+- dans une grille plate, la ligne s'insère au-dessus ou au-dessous de la
+  ligne sous le pointeur ;
+- en [mode arbre](/fr/features/tree-data), elle peut se placer avant ou
+  après une ligne (elle devient sa sœur) ou être déposée **dans** une ligne
+  (elle devient son premier enfant — la cible se déplie). Tout son
+  sous-arbre la suit.
+
+La grille garde son propre agencement des lignes (déplacement « géré ») :
+la source de données n'est jamais modifiée, toutes les sources
+fonctionnent. Les déplacements s'annulent (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) et
+l'application est prévenue pour mémoriser le nouvel ordre.
+
+## Activer la poignée
+
+```rust
+use rs_grid_core::column::ColumnDef;
+
+let columns = vec![
+    ColumnDef::new("name", "Nom", 260.0).with_row_drag(),
+    ColumnDef::new("qty", "Quantité", 120.0),
+];
+```
+
+La poignée se place avant le contenu de la cellule (et avant l'indentation
+et le chevron quand c'est la colonne de l'arbre).
+
+## Quand le déplacement est désactivé
+
+La poignée est grisée et inactive tant que :
+
+- un **tri** est actif — l'ordre affiché n'est pas l'ordre propre des
+  lignes ;
+- un **filtre** est actif ;
+- le modèle est côté serveur, ou au-delà de la limite côté client
+  (1 million de lignes).
+
+Retirer le tri réaffiche l'ordre agencé. Un dépôt sur la ligne elle-même,
+dans son propre sous-arbre, ou qui ne changerait rien est ignoré (aucun
+indicateur n'est affiché).
+
+## Interactions
+
+| Geste | Effet |
+|---|---|
+| Appuyer sur la poignée et bouger | Démarre le glisser : la ligne est atténuée, un fantôme suit le pointeur |
+| Moitié haute / basse d'une ligne (grille plate) | Insérer au-dessus / au-dessous (une ligne montre où) |
+| Quart haut / bas d'une ligne (arbre) | Insérer avant / après, comme sœur (la ligne est indentée à ce niveau) |
+| Milieu d'une ligne (arbre) | Déposer dedans, comme premier enfant (la ligne est surlignée comme une sélection ; un groupe replié se déplie au dépôt) |
+| Sur les propres enfants de la ligne | Interdit : le fantôme est entouré de rouge et le curseur devient `not-allowed` |
+| Près du bord haut / bas | Défilement automatique |
+| <kbd>Échap</kbd> | Annuler le glisser |
+
+La sélection suit la ligne déplacée.
+
+## Commande
+
+```rust
+use rs_grid_core::{commands::GridCommand, row_move::RowDropTarget};
+
+state.apply(GridCommand::MoveRow {
+    row: 4,                              // indice de ligne physique
+    target: RowDropTarget::Before(0),    // ou After(t), Inside(t) (arbre uniquement)
+});
+```
+
+Les lignes sont désignées par leur indice **physique**.
+`GridState::row_drop_target(row, vy)` renvoie la cible que produirait un
+pointeur à l'ordonnée `vy`.
+
+## Mémoriser l'ordre
+
+```rust
+gc.set_on_rows_reordered({
+    let gc = gc.clone();
+    move || {
+        let order: Vec<u64> = gc.row_order();          // lignes physiques, ordre agencé
+        let parent = gc.row_parent(42);                // mode arbre : parent effectif
+        save(order /* , parents */);
+    }
+});
+```
+
+Le callback se déclenche aussi à l'annulation / au rétablissement d'un
+déplacement. `gc.move_row(row, target)` déplace une ligne par programme.
+
+## Thème
+
+| Variable CSS | Champ Theme | Défaut | Description |
+|---|---|---|---|
+| `--rs-grid-row-drag-handle-width` | `row_drag_handle_width` | `20px` | Largeur de l'emplacement de la poignée |
+| `--rs-grid-row-drag-dot-size` | `row_drag_dot_size` | `2.5px` | Diamètre des points de la poignée |
+| `--rs-grid-row-drag-handle-color` | `row_drag_handle_color` | `rgb(148,163,184)` (clair) | Points de la poignée |
+| `--rs-grid-row-drag-handle-disabled-color` | `row_drag_handle_disabled_color` | `rgba(148,163,184,0.35)` (clair) | Points quand le déplacement est désactivé |
+| `--rs-grid-row-drop-indicator` | `row_drop_indicator` | `rgba(33,150,243,0.85)` (clair, = bordure de sélection) | Ligne de dépôt sur la limite où la ligne arrive |
+| `--rs-grid-row-drop-line-width` | `row_drop_line_width` | `2px` | Épaisseur de la ligne / du contour |
+| `--rs-grid-row-drop-forbidden` | `row_drop_forbidden` | `rgb(220,38,38)` | Contour du fantôme quand la ligne ne peut pas être déposée là (sur ses propres descendants) |
+
+Le fantôme reprend les variables du déplacement de colonnes
+(`--rs-grid-drag-ghost-*`). La ligne déplacée est affichée semi-transparente,
+numéro de gouttière compris :
+
+| Variable CSS | Champ Theme | Défaut | Description |
+|---|---|---|---|
+| `--rs-grid-row-drag-source-opacity` | `row_drag_source_opacity` | `0.5` | Opacité de la ligne déplacée — et d'une colonne déplacée (`0`–`1`) |
