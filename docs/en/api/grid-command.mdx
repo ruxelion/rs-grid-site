@@ -154,6 +154,14 @@ CollapseAll
 
 See [Tree Data](/features/tree-data).
 
+### Row drag
+
+```rust
+MoveRow { row: u64, target: RowDropTarget } // physical rows — Before(t) / After(t) / Inside(t); undoable
+```
+
+See [Row Drag](/features/row-drag).
+
 ### Server-side data
 
 ```rust

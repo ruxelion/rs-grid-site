@@ -138,9 +138,10 @@ gc.set_on_row_expansion_changed(|| { /* mémoriser l'état, rafraîchir des comp
 
 | Variable CSS | Champ Theme | Défaut | Description |
 |---|---|---|---|
-| `--rs-grid-tree-indent` | `tree_indent` | `16px` | Indentation par niveau, aussi la largeur de l'emplacement du chevron |
-| `--rs-grid-tree-chevron-size` | `tree_chevron_size` | `10px` | Taille du chevron |
-| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `#64748b` (clair) | Couleur du chevron |
+| `--rs-grid-tree-indent` | `tree_indent` | `22px` | Indentation par niveau, aussi la largeur de l'emplacement du chevron |
+| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `rgba(24,29,31,0.7)` (clair) | Couleur du chevron — la même que l'icône de filtre de l'en-tête |
 
 Les lignes sans enfants gardent un emplacement de chevron vide pour que les
 lignes sœurs restent alignées.
+
+Le chevron est dimensionné d'après l'icône de filtre de l'en-tête (`--rs-grid-header-filter-icon-size`) et tracé avec la même épaisseur de trait : les deux forment une même famille d'icônes.

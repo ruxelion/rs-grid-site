@@ -40,7 +40,10 @@ If a variable is absent or unparseable, the light theme default is used.
 | `--rs-grid-search-highlight` | `search_highlight` | `rgba(255,213,0,0.31)` | `rgba(255,213,0,0.31)` | Search match highlight |
 | `--rs-grid-search-current` | `search_current` | `rgba(255,165,0,0.55)` | `rgba(255,165,0,0.55)` | Current search match |
 | `--rs-grid-skeleton-fg` | `skeleton_fg` | `rgba(200,200,200,0.39)` | `rgba(60,65,90,0.39)` | Skeleton loading bar color |
-| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `rgb(100,116,139)` | `rgb(160,168,180)` | Expand/collapse chevron in the [tree column](/features/tree-data) |
+| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `rgba(24,29,31,0.7)` | `rgba(176,176,176,0.7)` | Expand/collapse chevron in the [tree column](/features/tree-data) |
+| `--rs-grid-row-drag-handle-color` | `row_drag_handle_color` | `rgb(148,163,184)` | `rgb(120,126,135)` | [Row-drag](/features/row-drag) handle dots |
+| `--rs-grid-row-drag-handle-disabled-color` | `row_drag_handle_disabled_color` | `rgba(148,163,184,0.35)` | `rgba(120,126,135,0.35)` | Handle dots while moves are disabled (sort / filter active) |
+| `--rs-grid-row-drop-indicator` | `row_drop_indicator` | `rgba(33,150,243,0.85)` | `rgba(60,130,245,0.9)` | Drop line while dragging a row (= selection border) |
 
 ## Size & typography variables
 
@@ -55,8 +58,11 @@ If a variable is absent or unparseable, the light theme default is used.
 | `--rs-grid-invalid-cell-border-width` | `invalid_cell_border_width` | `1px` | px | Width of the at-rest invalid-cell border |
 | `--rs-grid-grid-line-width` | `grid_line_width` | `1px` | px | Width of the horizontal grid line between data rows |
 | `--rs-grid-column-separator-width` | `column_separator_width` | `1px` | px | Width of the vertical column-separator line |
-| `--rs-grid-tree-indent` | `tree_indent` | `16px` | px | [Tree](/features/tree-data) indentation per level, also the chevron slot width |
-| `--rs-grid-tree-chevron-size` | `tree_chevron_size` | `10px` | px | Size of the tree chevron |
+| `--rs-grid-tree-indent` | `tree_indent` | `22px` | px | [Tree](/features/tree-data) indentation per level, also the chevron slot width |
+| `--rs-grid-row-drag-handle-width` | `row_drag_handle_width` | `20px` | px | Width of the [row-drag](/features/row-drag) handle slot |
+| `--rs-grid-row-drag-dot-size` | `row_drag_dot_size` | `2.5px` | px | Diameter of the handle's dots |
+| `--rs-grid-row-drop-line-width` | `row_drop_line_width` | `2px` | px | Width of the drop line / outline |
+| `--rs-grid-row-drop-forbidden` | `row_drop_forbidden` | `rgb(220,38,38)` | `rgb(248,113,113)` | Ghost outline when a row is dragged over its own descendants (not allowed) |
 
 ## Example: custom dark theme
 

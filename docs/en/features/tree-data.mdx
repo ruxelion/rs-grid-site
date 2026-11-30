@@ -132,8 +132,9 @@ gc.set_on_row_expansion_changed(|| { /* persist state, refresh counters */ });
 
 | CSS Variable | Theme field | Default | Description |
 |---|---|---|---|
-| `--rs-grid-tree-indent` | `tree_indent` | `16px` | Indentation per level, also the width of the chevron slot |
-| `--rs-grid-tree-chevron-size` | `tree_chevron_size` | `10px` | Chevron size |
-| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `#64748b` (light) | Chevron color |
+| `--rs-grid-tree-indent` | `tree_indent` | `22px` | Indentation per level, also the width of the chevron slot |
+| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `rgba(24,29,31,0.7)` (light) | Chevron color — same as the header's filter icon |
 
 Rows without children keep an empty chevron slot so siblings stay aligned.
+
+The chevron is sized from the header's filter icon (`--rs-grid-header-filter-icon-size`) and drawn with the same stroke thickness, so the two read as one icon family.

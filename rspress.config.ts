@@ -28,6 +28,7 @@ const sidebarEN = [
       { text: 'Sorting', link: '/features/sorting' },
       { text: 'Filtering', link: '/features/filtering' },
       { text: 'Tree Data', link: '/features/tree-data' },
+      { text: 'Row Drag', link: '/features/row-drag' },
       {
         text: 'Selection & Clipboard',
         link: '/features/selection-clipboard',
@@ -140,6 +141,7 @@ const sidebarFR = [
       { text: 'Tri', link: '/fr/features/sorting' },
       { text: 'Filtrage', link: '/fr/features/filtering' },
       { text: 'Données hiérarchiques', link: '/fr/features/tree-data' },
+      { text: 'Déplacer des lignes', link: '/fr/features/row-drag' },
       {
         text: 'Sélection & Presse-papiers',
         link: '/fr/features/selection-clipboard',
