@@ -17,6 +17,8 @@ pub trait DataSource: Debug {
     // Optionnel — implémentations par défaut fournies
     fn set_cell(&mut self, row: u64, col_key: &str, value: String) {}
     fn cell_status(&self, row: u64, col_key: &str) -> CellStatus { ... }
+    // Indice physique du parent — lignes hierarchiques, voir Donnees hierarchiques
+    fn parent(&self, row: u64) -> Option<u64> { None }
 }
 ```
 

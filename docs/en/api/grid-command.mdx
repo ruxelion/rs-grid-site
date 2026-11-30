@@ -142,6 +142,18 @@ SetShowRowNumbers(bool)
 SetHoveredRow(Option<u64>)
 ```
 
+### Tree data
+
+```rust
+SetTreeData(bool)                           // hierarchical rows on/off (client-side models)
+ToggleRowExpanded(u64)                      // physical row index — chevron click, Enter
+SetRowExpanded { row: u64, expanded: bool } // physical row index — Arrow Right / Left
+ExpandAll
+CollapseAll
+```
+
+See [Tree Data](/features/tree-data).
+
 ### Server-side data
 
 ```rust

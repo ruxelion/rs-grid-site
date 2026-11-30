@@ -142,6 +142,18 @@ SetShowRowNumbers(bool)
 SetHoveredRow(Option<u64>)
 ```
 
+### Données hiérarchiques
+
+```rust
+SetTreeData(bool)                           // lignes hiérarchiques on/off (modèles côté client)
+ToggleRowExpanded(u64)                      // indice physique — clic sur le chevron, Entrée
+SetRowExpanded { row: u64, expanded: bool } // indice physique — flèches droite / gauche
+ExpandAll
+CollapseAll
+```
+
+Voir [Données hiérarchiques](/fr/features/tree-data).
+
 ### Données côté serveur
 
 ```rust

@@ -27,6 +27,7 @@ const sidebarEN = [
       { text: 'Callbacks & Persistence', link: '/features/callbacks' },
       { text: 'Sorting', link: '/features/sorting' },
       { text: 'Filtering', link: '/features/filtering' },
+      { text: 'Tree Data', link: '/features/tree-data' },
       {
         text: 'Selection & Clipboard',
         link: '/features/selection-clipboard',
@@ -138,6 +139,7 @@ const sidebarFR = [
       { text: 'Callbacks et persistance', link: '/fr/features/callbacks' },
       { text: 'Tri', link: '/fr/features/sorting' },
       { text: 'Filtrage', link: '/fr/features/filtering' },
+      { text: 'Données hiérarchiques', link: '/fr/features/tree-data' },
       {
         text: 'Sélection & Presse-papiers',
         link: '/fr/features/selection-clipboard',

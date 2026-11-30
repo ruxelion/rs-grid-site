@@ -19,6 +19,8 @@ pub trait DataSource: Debug {
     fn cell_status(&self, row: u64, col_key: &str) -> CellStatus {
         CellStatus::Ready(self.get_cell(row, col_key).unwrap_or_default())
     }
+    // Physical index of the row's parent — hierarchical rows, see Tree Data
+    fn parent(&self, row: u64) -> Option<u64> { None }
 }
 ```
 

@@ -1,0 +1,139 @@
+---
+title: Tree Data
+description: Hierarchical rows in a single grid — expand/collapse chevrons, per-level indentation, sorting within each level, and filtering that keeps ancestors visible.
+---
+
+## Overview
+
+Tree mode shows parent/child rows in one grid, like AG Grid's *tree data*:
+
+- a chevron in the tree column expands or collapses a row;
+- each level is indented;
+- sorting applies **within each level** — children always stay under their
+  parent;
+- filtering keeps every matching row together with its ancestors (expanded,
+  so the match is reachable) and its descendants.
+
+Rows start **collapsed** (only the roots are visible) unless configured
+otherwise.
+
+## Declaring parents
+
+A row names its parent through `DataSource::parent`, which returns the
+parent's **physical index** (its position in the data source). The default
+implementation returns `None`, so flat data sources are unaffected.
+
+With `VecDataSource`, set the parent on each `RowRecord`:
+
+```rust
+use rs_grid_core::row::RowRecord;
+
+let mut site = RowRecord::new(0);
+site.set("name", "Site 1");
+
+let mut warehouse = RowRecord::new(1);
+warehouse.set("name", "Warehouse 1.1").set_parent(Some(0)); // child of row 0
+
+let mut item = RowRecord::new(2);
+item.set("name", "Item 1.1.1").set_parent(Some(1));         // child of row 1
+```
+
+A custom data source overrides the trait method:
+
+```rust
+impl DataSource for MySource {
+    // …
+    fn parent(&self, row: u64) -> Option<u64> {
+        self.parent_index[row as usize]
+    }
+}
+```
+
+Invalid links never panic: a parent that is out of range, the row itself, or
+part of a cycle is treated as `None` (the row becomes a root).
+
+## Enabling tree mode
+
+```rust
+use rs_grid_core::{model::GridModelBuilder, tree::ExpandDepth};
+
+let model = GridModelBuilder::new(columns, Box::new(VecDataSource::new(rows)))
+    .tree_data(true)
+    .tree_column("name")                              // default: first column
+    .default_expanded_depth(ExpandDepth::Levels(1))   // default: ExpandDepth::None
+    .build();
+```
+
+| `ExpandDepth` | Initial state |
+|---|---|
+| `None` (default) | Everything collapsed — only the roots are visible |
+| `All` | Everything expanded |
+| `Levels(n)` | Rows above depth `n` expanded (`Levels(1)` shows roots + their children) |
+
+Tree mode applies to **client-side** models within the client-side sort
+limit (1 million rows). Server-side models and larger data sets stay flat;
+lazy loading of children is not supported.
+
+## Interactions
+
+| Input | Effect |
+|---|---|
+| Click on the chevron | Expand / collapse the row |
+| <kbd>→</kbd> in the tree column | Expand a collapsed parent (otherwise moves to the next cell) |
+| <kbd>←</kbd> in the tree column | Collapse an expanded parent, otherwise move to the parent row |
+| <kbd>Enter</kbd> in the tree column | Toggle the row |
+
+The keys only act on a single selected cell in the tree column; elsewhere
+they keep their usual meaning. A double-click on a chevron never opens the
+editor.
+
+When rows are expanded or collapsed, the selection stays on its row; a
+selected row that becomes hidden moves to its nearest visible ancestor.
+
+## Commands
+
+```rust
+SetTreeData(bool)                          // tree mode on/off
+ToggleRowExpanded(u64)                     // physical row index
+SetRowExpanded { row: u64, expanded: bool } // physical row index
+ExpandAll
+CollapseAll
+```
+
+Rows are addressed by their **physical** index, which does not change when
+the grid is sorted, filtered or collapsed. These commands are not undoable.
+
+From the web layer:
+
+```rust
+gc.expand_all();
+gc.collapse_all();
+gc.set_row_expanded(physical_row, true);
+gc.toggle_row_expanded(physical_row);
+gc.is_row_expanded(physical_row);   // -> bool
+gc.visible_row_count();             // rows currently displayed
+gc.set_on_row_expansion_changed(|| { /* persist state, refresh counters */ });
+```
+
+## Sorting and filtering
+
+- **Sort** — siblings are ordered by the active sort; the hierarchy is never
+  flattened.
+- **Filter** — a row is shown when it matches, when one of its descendants
+  matches (its ancestors are expanded automatically), or when one of its
+  ancestors matches (a matching parent keeps its whole subtree). The automatic
+  expansion is temporary: clearing the filter restores the expansion state the
+  user had before.
+- **Row checkboxes** — "check all" checks the rows currently displayed only;
+  children hidden under a collapsed parent are left unchecked. Checking a
+  parent does not check its children.
+
+## Theming
+
+| CSS Variable | Theme field | Default | Description |
+|---|---|---|---|
+| `--rs-grid-tree-indent` | `tree_indent` | `16px` | Indentation per level, also the width of the chevron slot |
+| `--rs-grid-tree-chevron-size` | `tree_chevron_size` | `10px` | Chevron size |
+| `--rs-grid-tree-chevron-color` | `tree_chevron_color` | `#64748b` (light) | Chevron color |
+
+Rows without children keep an empty chevron slot so siblings stay aligned.
