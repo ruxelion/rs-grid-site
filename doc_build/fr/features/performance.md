@@ -13,15 +13,15 @@ visibles dans le viewport à un instant donné, indépendamment du nombre total 
 
 Time per frame (µs)60fps budget: 16,600 µs
 
-20 cols × 10k rows31.1 µs
+20 cols × 10k rows31.3 µs
 
-50 cols × 1M rows40.1 µs
+50 cols × 1M rows40.2 µs
 
-100 cols × 10M rows49.2 µs
+100 cols × 10M rows49.8 µs
 
-1 000 cols × 1B rows50.4 µs
+1 000 cols × 1B rows50.6 µs
 
-50 cols × 1 quadrillion40.7 µs
+50 cols × 1 quadrillion40.8 µs
 
 All configs render in 65–89 µs — less than 0.6% of the 16.6 ms frame budget at 60fps. Row count has zero impact on frame time.
 
@@ -38,17 +38,17 @@ Varying row count (1 000 cols fixed)
 
 | Configuration | Hit-test time |
 | --- | --- |
-| 1 000 rows, 1 000 cols | 50.4 ns |
-| 1 billion rows, 1 000 cols | 68.2 ns |
-| 1 quadrillion rows, 1 000 cols | 40.1 ns |
+| 1 000 rows, 1 000 cols | 50.2 ns |
+| 1 billion rows, 1 000 cols | 63.9 ns |
+| 1 quadrillion rows, 1 000 cols | 41.3 ns |
 
 Varying column count (O(log n) in action)
 
 | Columns | Hit-test time |
 | --- | --- |
-| 10 cols | 15.3 ns |
-| 100 cols | 20.5 ns |
-| 1 000 cols | 28.1 ns |
+| 10 cols | 16.0 ns |
+| 100 cols | 21.2 ns |
+| 1 000 cols | 28.3 ns |
 
 
 L'augmentation de 1,7× de 10 à 1 000 colonnes (10 → 18 ns) reflète la recherche binaire sur
@@ -67,7 +67,7 @@ Varying row count — FnDataSource (20 cols fixed)
 | 1 000 | 2.5 µs |
 | 100 000 | 2.6 µs |
 | 1 000 000 | 2.6 µs |
-| 100 000 000 | 2.6 µs |
+| 100 000 000 | 2.7 µs |
 | 1 000 000 000 | 2.6 µs |
 | 1 000 000 000 000 000 | 2.5 µs |
 
@@ -77,13 +77,13 @@ Varying column count (1M rows fixed)
 
 5 cols0.7 µs
 
-20 cols2.7 µs
+20 cols2.6 µs
 
 50 cols6.5 µs
 
-100 cols13.1 µs
+100 cols13.3 µs
 
-1 000 cols128.8 µs
+1 000 cols127.5 µs
 
 Initialiser un grid avec **1 quadrillion de lignes virtuelles** prend les mêmes \~5 µs qu'un
 grid de 1 000 lignes. Si toutes les données sont en mémoire (`VecDataSource`), l'initialisation
@@ -98,11 +98,11 @@ cache de clés évite de ré-extraire les valeurs lors d'un toggle de direction 
 
 100 000 rows — sort time (ms)
 
-Numeric sort (cold)10.1 ms
+Numeric sort (cold)10.0 ms
 
 Radix sort, first call — key extraction + sort
 
-Numeric sort (cached)7.1 ms
+Numeric sort (cached)6.9 ms
 
 Radix sort, direction toggle — keys reused from cache
 
@@ -132,5 +132,5 @@ Pour les grands datasets (> 100k lignes), préférez `FnDataSource` avec paginat
 Voir [FnDataSource](/fr/data/fn-datasource.md) et [PageCache](/fr/data/page-cache.md).
 
 
-Measured with Criterion (sample-size=10) on `ubuntu-22.04` · commit `844631c` · November 30, 2026. Updated automatically on every push to `main` via CI.
+Measured with Criterion (sample-size=10) on `ubuntu-22.04` · commit `c61dcc8` · November 30, 2026. Updated automatically on every push to `main` via CI.
 
