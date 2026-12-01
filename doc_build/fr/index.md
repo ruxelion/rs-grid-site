@@ -9,9 +9,9 @@ Un data grid qui ne ralentit jamais. Parcourez des millions de lignes aussi flui
 
 ∞lignes, zéro latence
 
-<51 µspar frame à 60fps
+<48 µspar frame à 60fps
 
-64.2 nshit-test (1 quadrillion de lignes)
+32.9 nshit-test (1 quadrillion de lignes)
 
 100% Rustcompilé en WASM
 
