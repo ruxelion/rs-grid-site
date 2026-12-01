@@ -1,32 +1,32 @@
 {
   "frame_us": {
-    "cols1000_1B": 62.8,
-    "cols100_10M": 61.5,
-    "cols20_10k": 40.3,
-    "cols50_1M": 50.4,
-    "cols50_1Q": 52.3
+    "cols1000_1B": 40.6,
+    "cols100_10M": 40,
+    "cols20_10k": 20.1,
+    "cols50_1M": 32.4,
+    "cols50_1Q": 32.9
   },
-  "generated": "2026-12-01T14:32:58.276Z",
+  "generated": "2026-12-01T14:50:06.366Z",
   "hit_test_ns": {
-    "cell_1000cols": 39,
-    "cell_100cols": 30.9,
-    "cell_10cols": 21.1,
-    "extreme_1B_rows": 79.5,
-    "extreme_1Q_rows": 65.3,
-    "extreme_1k_rows": 68
+    "cell_1000cols": 18.3,
+    "cell_100cols": 14.7,
+    "cell_10cols": 10,
+    "extreme_1B_rows": 35.9,
+    "extreme_1Q_rows": 28.7,
+    "extreme_1k_rows": 28.8
   },
   "init_us": {
-    "cols_100": 17.4,
-    "cols_1000": 164.9,
-    "cols_20": 3.4,
-    "cols_5": 0.9,
-    "cols_50": 8.9,
-    "rows_100M": 3.5,
-    "rows_100k": 3.5,
-    "rows_1B": 3.5,
-    "rows_1M": 3.5,
-    "rows_1Q": 3.4,
-    "rows_1k": 3.4
+    "cols_100": 11.6,
+    "cols_1000": 115.5,
+    "cols_20": 2.3,
+    "cols_5": 0.6,
+    "cols_50": 5.7,
+    "rows_100M": 2.2,
+    "rows_100k": 2.3,
+    "rows_1B": 2.2,
+    "rows_1M": 2.3,
+    "rows_1Q": 2.2,
+    "rows_1k": 1.8
   },
   "memory_bytes_per_row": {
     "fn_datasource": 0,
@@ -34,10 +34,10 @@
     "vec_empty": 56
   },
   "sample_size": 10,
-  "sha": "7541bb3",
+  "sha": "24c83fb",
   "sort_ms": {
-    "numeric_cached_100k": 8.6,
-    "numeric_cold_100k": 12.2,
-    "string_cold_100k": 14
+    "numeric_cached_100k": 6.5,
+    "numeric_cold_100k": 8.6,
+    "string_cold_100k": 10.4
   }
 }
