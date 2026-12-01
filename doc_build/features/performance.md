@@ -13,15 +13,15 @@ viewport at any moment, regardless of how many rows exist in the datasource.
 
 Time per frame (µs)60fps budget: 16,600 µs
 
-20 cols × 10k rows31.3 µs
+20 cols × 10k rows20.5 µs
 
-50 cols × 1M rows40.2 µs
+50 cols × 1M rows32.3 µs
 
-100 cols × 10M rows49.8 µs
+100 cols × 10M rows40.0 µs
 
-1 000 cols × 1B rows50.6 µs
+1 000 cols × 1B rows39.9 µs
 
-50 cols × 1 quadrillion40.8 µs
+50 cols × 1 quadrillion34.2 µs
 
 All configs render in 65–89 µs — less than 0.6% of the 16.6 ms frame budget at 60fps. Row count has zero impact on frame time.
 
@@ -37,17 +37,17 @@ Varying row count (1 000 cols fixed)
 
 | Configuration | Hit-test time |
 | --- | --- |
-| 1 000 rows, 1 000 cols | 50.2 ns |
-| 1 billion rows, 1 000 cols | 63.9 ns |
-| 1 quadrillion rows, 1 000 cols | 41.3 ns |
+| 1 000 rows, 1 000 cols | 28.3 ns |
+| 1 billion rows, 1 000 cols | 34.4 ns |
+| 1 quadrillion rows, 1 000 cols | 27.2 ns |
 
 Varying column count (O(log n) in action)
 
 | Columns | Hit-test time |
 | --- | --- |
-| 10 cols | 16.0 ns |
-| 100 cols | 21.2 ns |
-| 1 000 cols | 28.3 ns |
+| 10 cols | 9.6 ns |
+| 100 cols | 13.4 ns |
+| 1 000 cols | 17.8 ns |
 
 
 The 1.7× increase from 10 → 1 000 columns (10 → 18 ns) reflects the binary search over column
@@ -63,26 +63,26 @@ Varying row count — FnDataSource (20 cols fixed)
 
 | Rows | Init time |
 | --- | --- |
-| 1 000 | 2.5 µs |
-| 100 000 | 2.6 µs |
-| 1 000 000 | 2.6 µs |
-| 100 000 000 | 2.7 µs |
-| 1 000 000 000 | 2.6 µs |
-| 1 000 000 000 000 000 | 2.5 µs |
+| 1 000 | 1.8 µs |
+| 100 000 | 2.3 µs |
+| 1 000 000 | 2.2 µs |
+| 100 000 000 | 2.2 µs |
+| 1 000 000 000 | 2.1 µs |
+| 1 000 000 000 000 000 | 2.1 µs |
 
 Flat regardless of row count — O(n_cols), not O(n_rows).
 
 Varying column count (1M rows fixed)
 
-5 cols0.7 µs
+5 cols0.5 µs
 
-20 cols2.6 µs
+20 cols2.1 µs
 
-50 cols6.5 µs
+50 cols5.3 µs
 
-100 cols13.3 µs
+100 cols11.0 µs
 
-1 000 cols127.5 µs
+1 000 cols110.5 µs
 
 Initializing a grid with **1 quadrillion virtual rows** takes the same \~5 µs as a grid with
 1 000 rows. If you need all data in memory (`VecDataSource`), initialization is still dominated
@@ -97,15 +97,15 @@ sort direction on the same column.
 
 100 000 rows — sort time (ms)
 
-Numeric sort (cold)10.0 ms
+Numeric sort (cold)8.1 ms
 
 Radix sort, first call — key extraction + sort
 
-Numeric sort (cached)6.9 ms
+Numeric sort (cached)5.7 ms
 
 Radix sort, direction toggle — keys reused from cache
 
-String sort (cold)11.4 ms
+String sort (cold)9.9 ms
 
 Lexicographic comparison sort
 
@@ -130,5 +130,5 @@ For large datasets (> 100k rows), prefer `FnDataSource` with server-side paginat
 See [FnDataSource](/data/fn-datasource.md) and [PageCache](/data/page-cache.md) for implementation details.
 
 
-Measured with Criterion (sample-size=10) on `ubuntu-22.04` · commit `c61dcc8` · November 30, 2026. Updated automatically on every push to `main` via CI.
+Measured with Criterion (sample-size=10) on `ubuntu-22.04` · commit `a8fc876` · December 1, 2026. Updated automatically on every push to `main` via CI.
 
