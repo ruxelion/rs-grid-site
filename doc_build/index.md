@@ -9,9 +9,9 @@ A data grid that never slows down. Scroll through millions of rows as smoothly a
 
 ∞rows, zero lag
 
-<33 µsper frame at 60fps
+<51 µsper frame at 60fps
 
-27.2 nshit-test (1 quadrillion rows)
+64.2 nshit-test (1 quadrillion rows)
 
 Pure Rustcompiled to WASM
 
