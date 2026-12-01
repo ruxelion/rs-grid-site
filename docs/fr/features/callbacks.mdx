@@ -80,8 +80,9 @@ load/save/apply complet à recopier.
 Le callback couvre **uniquement la layout physique** : largeurs, ordre,
 nombre d'épinglées. Il **ne** se déclenche **pas** sur `ToggleSort`,
 `SetSort`, `ClearSort`, `SetColumnFilter` ou `ClearAllFilters` — il n'y
-a pas encore de callback dédié pour ces commandes. Persistez le tri et
-les filtres séparément si nécessaire.
+a pas encore de callback dédié pour ces commandes. Pour les filtres,
+utilisez `set_on_filter_changed` (voir [Filtrage](/fr/features/filtering)).
+Persistez le tri séparément si nécessaire.
 
 Il se déclenche aussi sur `CommitColumnResize` (une seule fois au
 mouseup), **et non** sur chaque `ResizeColumn` intermédiaire du drag —

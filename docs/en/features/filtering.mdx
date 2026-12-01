@@ -35,9 +35,10 @@ below) and the Apply / Clear buttons stay inline in the main popup.
   has an active condition **or** value filter, so it doubles as an
   at-a-glance indicator of which columns are filtered.
 - The popup closes on Apply, Clear, an outside click, or Escape. Apply
-  dispatches `GridCommand::SetColumnFilter` (condition) and, if the
-  checklist was shown, `SetColumnValueFilter`/`ClearColumnValueFilter`
-  (checklist). Clear always clears both, regardless of checklist state.
+  sends the condition and the checklist in a single update
+  (`GridCommand::SetColumnFilterModel`), so the
+  [change callback](#reacting-to-filter-changes) fires once. Clear removes
+  both, regardless of checklist state.
 - Right-click a column header (or use its "⋮" menu icon) — **Clear
   Filter** appears only when that column has an active condition or
   value filter, as a shortcut alongside the popup's own Clear button.
@@ -159,6 +160,21 @@ match state.model.unique_values("country", 200) {
 }
 ```
 
+### Set a column's condition and value set in one step
+
+```rust
+state.apply(GridCommand::SetColumnFilterModel {
+    col_key: "country".into(),
+    condition: FilterCondition::contains("ger"),
+    values: Some(BTreeSet::from(["Germany".to_string()])),
+});
+
+// `values: None` removes the value-set restriction.
+```
+
+Same effect as `SetColumnFilter` followed by `SetColumnValueFilter`, but
+applied as one state change, so the change callback fires once.
+
 ### Clear all filters
 
 ```rust
@@ -167,11 +183,46 @@ state.apply(GridCommand::ClearAllFilters);
 
 Clears both `filters` and `value_filters` for every column.
 
+### Snapshot and restore every filter
+
+```rust
+use rs_grid_core::filter::FilterModel;
+
+// Every active condition and value set, in one value.
+let snapshot: FilterModel = state.model.filter_model();
+
+// Later: replace all current filters with the snapshot. A column missing
+// from the model loses its filter.
+state.apply(GridCommand::SetFilterModel(snapshot));
+```
+
+`FilterModel` is ordered by column key, so two snapshots of the same
+state compare equal. `FilterModel::default()` clears every filter.
+
 `GridCanvas` also exposes `set_filter(col_key, text)` (sugar for
 `FilterOp::Contains`), `set_filter_condition(col_key, condition)` (any
-operator), and `clear_filters()`. The popup reads current filter state
-fresh each time it opens, so calling these programmatically and then
-opening the popup always shows the up-to-date condition.
+operator), `clear_filters()`, `filter_model()` and
+`set_filter_model(model)`. The popup reads current filter state fresh
+each time it opens, so calling these programmatically and then opening
+the popup always shows the up-to-date condition.
+
+## Reacting to filter changes
+
+`set_on_filter_changed` registers a callback that runs after a command
+changes the filters: the floating filter row, the popup, the context
+menu, or any of the commands above. It runs only when the filters
+actually changed, so a re-applied identical filter stays silent. Read
+the new state with `filter_model()`.
+
+```rust
+grid.set_on_filter_changed(move || {
+    let filters = grid.filter_model();
+    // Server-side mode: re-query the backend with `filters`.
+});
+```
+
+`grid` is the handle received from `on_mount`. The callback can dispatch
+further commands; see [Callbacks](/features/callbacks).
 
 ## How it works
 
@@ -200,21 +251,26 @@ larger datasets, use server-side mode.
 When `model.mode = DataSourceMode::ServerSide`, `apply_filter()` is a
 no-op. The filter state is still stored in `model.filters`/
 `model.value_filters` for your application to read and forward to the
-server.
+server. Use [`set_on_filter_changed`](#reacting-to-filter-changes) to
+re-query after each change. Page requests built by the server-side
+fetcher already carry the active filters (see
+[Server-side pagination](/howto/server-pagination)).
 
 ## Filter state
 
 Active filters are stored in
 `model.filters: HashMap<String, FilterCondition>` and
 `model.value_filters: HashMap<String, HashSet<String>>`, both mapping
-column keys to their respective state. You can read these to build
-server queries:
+column keys to their respective state. To build a server query, read
+the snapshot returned by `filter_model()`, which is ordered by column
+key and omits empty conditions:
 
 ```rust
-for (col_key, condition) in &state.model.filters {
+let model = state.model.filter_model();
+for (col_key, condition) in &model.conditions {
     println!("Condition on {}: {:?} {}", col_key, condition.op, condition.value);
 }
-for (col_key, values) in &state.model.value_filters {
+for (col_key, values) in &model.value_filters {
     println!("Value filter on {}: {:?}", col_key, values);
 }
 ```

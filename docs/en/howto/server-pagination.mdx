@@ -127,8 +127,8 @@ view! {
 
 When `model.mode = DataSourceMode::ServerSide`, sort and filter commands
 (`ToggleSort`, `SetColumnFilter`, etc.) update `GridState` but do **not**
-reorder rows locally. Your `build_url` receives the current sort and filters
-via `PageFetchRequest`:
+reorder rows locally. Your `build_url` receives the current sort, conditions
+and checklist values via `PageFetchRequest`:
 
 ```rust
 build_url: Box::new(|req: &PageFetchRequest| {
@@ -142,9 +142,17 @@ build_url: Box::new(|req: &PageFetchRequest| {
             col_key, condition.op, col_key, condition.value
         );
     }
+    for (col_key, values) in &req.value_filters {
+        for value in values {
+            url += &format!("&in[{}]={}", col_key, value);
+        }
+    }
     url
 }),
 ```
+
+An empty checklist (`values` with no entries) matches no rows, so do not
+drop empty sets when forwarding them.
 
 ## Related
 

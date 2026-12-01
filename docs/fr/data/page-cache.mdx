@@ -65,9 +65,16 @@ pub struct PageFetchRequest {
     pub page_num: u64,
     pub page_size: u64,
     pub sort: Option<SortState>,
-    pub filters: HashMap<String, String>,
+    /// Conditions par colonne (opérateur + valeur), indexées par colonne.
+    pub filters: HashMap<String, FilterCondition>,
+    /// Valeurs des listes par colonne ; un ensemble vide ne correspond à aucune ligne.
+    pub value_filters: BTreeMap<String, BTreeSet<String>>,
 }
 ```
+
+Lisez les champs pour construire l'URL ou le corps de la requête ; la
+structure est `#[non_exhaustive]`, donc de nouveaux champs peuvent être
+ajoutés sans casser votre code.
 
 Le coordinateur de recuperation effectue automatiquement :
 - La verification des pages necessaires pour le viewport actuel

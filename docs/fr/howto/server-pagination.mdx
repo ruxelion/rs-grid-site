@@ -125,7 +125,7 @@ view! {
 
 En mode `ServerSide`, les commandes de tri et de filtrage mettent à jour
 `GridState` mais ne réordonnent **pas** les lignes localement. Votre `build_url`
-reçoit le tri et les filtres actuels via `PageFetchRequest` :
+reçoit le tri, les conditions et les valeurs des listes actuels via `PageFetchRequest` :
 
 ```rust
 build_url: Box::new(|req: &PageFetchRequest| {
@@ -139,9 +139,17 @@ build_url: Box::new(|req: &PageFetchRequest| {
             col_key, condition.op, col_key, condition.value
         );
     }
+    for (col_key, values) in &req.value_filters {
+        for value in values {
+            url += &format!("&in[{}]={}", col_key, value);
+        }
+    }
     url
 }),
 ```
+
+Un ensemble vide (`values` sans entrée) ne correspond à aucune ligne : ne
+supprimez pas les ensembles vides lorsque vous les transmettez.
 
 ## Voir aussi
 
