@@ -82,6 +82,8 @@ ClearSort
 SetColumnFilter { col_key: String, condition: FilterCondition } // operator + value
 SetColumnValueFilter { col_key: String, values: HashSet<String> } // checklist filter
 ClearColumnValueFilter { col_key: String }
+SetColumnFilterModel { col_key: String, condition: FilterCondition, values: Option<BTreeSet<String>> } // condition + checklist in one step
+SetFilterModel(FilterModel)  // replace every filter at once
 ClearAllFilters
 SetShowFilterRow(bool)      // show/hide the floating filter row
 SetFilterRowHeight(f64)     // height in logical px, ignored if <= 0.0

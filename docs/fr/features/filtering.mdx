@@ -40,10 +40,10 @@ directement dans le popup principal.
   colonne a une condition active **ou** un filtre par valeurs — elle
   sert donc aussi d'indicateur visuel des colonnes filtrées.
 - Le popup se ferme sur Appliquer, Effacer, un clic à l'extérieur, ou
-  Échap. Appliquer déclenche `GridCommand::SetColumnFilter` (condition)
-  et, si la liste était affichée,
-  `SetColumnValueFilter`/`ClearColumnValueFilter` (liste). Effacer
-  supprime toujours les deux, quel que soit l'état de la liste.
+  Échap. Appliquer envoie la condition et la liste en une seule mise à
+  jour (`GridCommand::SetColumnFilterModel`), donc le callback de
+  changement de filtre se déclenche une seule fois. Effacer supprime les
+  deux, quel que soit l'état de la liste.
 - Clic droit sur un en-tête de colonne (ou son icône de menu « ⋮ ») —
   **Effacer le filtre** n'apparaît que si cette colonne a une condition
   ou un filtre par valeurs actif, en raccourci à côté du bouton Effacer
@@ -172,6 +172,22 @@ match state.model.unique_values("country", 200) {
 }
 ```
 
+### Définir la condition et la liste d'une colonne en une étape
+
+```rust
+state.apply(GridCommand::SetColumnFilterModel {
+    col_key: "country".into(),
+    condition: FilterCondition::contains("ger"),
+    values: Some(BTreeSet::from(["Germany".to_string()])),
+});
+
+// `values: None` supprime la restriction par valeurs.
+```
+
+Même effet que `SetColumnFilter` suivi de `SetColumnValueFilter`, mais
+appliqué en un seul changement d'état : le callback ne se déclenche qu'une
+fois.
+
 ### Effacer tous les filtres
 
 ```rust
@@ -180,11 +196,46 @@ state.apply(GridCommand::ClearAllFilters);
 
 Efface à la fois `filters` et `value_filters` pour toutes les colonnes.
 
+### Capturer et restaurer tous les filtres
+
+```rust
+use rs_grid_core::filter::FilterModel;
+
+// Toutes les conditions et listes de valeurs actives, en une seule valeur.
+let snapshot: FilterModel = state.model.filter_model();
+
+// Plus tard : remplacer tous les filtres actuels par la capture. Une
+// colonne absente du modèle perd son filtre.
+state.apply(GridCommand::SetFilterModel(snapshot));
+```
+
+`FilterModel` est ordonné par clé de colonne : deux captures du même état
+sont égales. `FilterModel::default()` supprime tous les filtres.
+
 `GridCanvas` expose aussi `set_filter(col_key, text)` (sucre syntaxique
 pour `FilterOp::Contains`), `set_filter_condition(col_key, condition)`
-(tout opérateur), et `clear_filters()`. Le popup relit l'état du filtre à
+(tout opérateur), `clear_filters()`, `filter_model()` et
+`set_filter_model(model)`. Le popup relit l'état du filtre à
 chaque ouverture, donc appeler ces méthodes par programmation puis ouvrir
 le popup affiche toujours la condition à jour.
+
+## Réagir aux changements de filtre
+
+`set_on_filter_changed` enregistre un callback exécuté après une commande
+qui modifie les filtres : ligne de filtre flottante, popup, menu
+contextuel, ou l'une des commandes ci-dessus. Il ne s'exécute que si les
+filtres ont réellement changé : réappliquer un filtre identique reste
+silencieux. Lisez le nouvel état avec `filter_model()`.
+
+```rust
+grid.set_on_filter_changed(move || {
+    let filters = grid.filter_model();
+    // Mode serveur : relancer la requête avec `filters`.
+});
+```
+
+`grid` est le handle reçu de `on_mount`. Le callback peut envoyer d'autres
+commandes ; voir [Callbacks](/fr/features/callbacks).
 
 ## Fonctionnement
 
@@ -215,21 +266,26 @@ Pour des volumes plus importants, utilisez le mode côté serveur.
 Lorsque `model.mode = DataSourceMode::ServerSide`, `apply_filter()` est un
 no-op. L'état du filtre est néanmoins stocké dans `model.filters`/
 `model.value_filters` pour que votre application puisse le lire et le
-transmettre au serveur.
+transmettre au serveur. Utilisez `set_on_filter_changed` pour relancer la
+requête après chaque changement. Les requêtes de pages construites par le
+fetcher côté serveur transportent déjà les filtres actifs (voir
+[Pagination côté serveur](/fr/howto/server-pagination)).
 
 ## État des filtres
 
 Les filtres actifs sont stockés dans
 `model.filters: HashMap<String, FilterCondition>` et
 `model.value_filters: HashMap<String, HashSet<String>>`, associant
-chacun les clés de colonnes à leur état respectif. Vous pouvez lire ces
-structures pour construire des requêtes serveur :
+chacun les clés de colonnes à leur état respectif. Pour construire une
+requête serveur, lisez la capture renvoyée par `filter_model()`, ordonnée
+par clé de colonne et sans conditions vides :
 
 ```rust
-for (col_key, condition) in &state.model.filters {
+let model = state.model.filter_model();
+for (col_key, condition) in &model.conditions {
     println!("Filtre sur {}: {:?} {}", col_key, condition.op, condition.value);
 }
-for (col_key, values) in &state.model.value_filters {
+for (col_key, values) in &model.value_filters {
     println!("Filtre par valeurs sur {}: {:?}", col_key, values);
 }
 ```

@@ -79,7 +79,9 @@ load/save/apply flow you can copy.
 The callback covers **physical layout only**: widths, order, pin count.
 It does **not** fire on `ToggleSort`, `SetSort`, `ClearSort`,
 `SetColumnFilter`, or `ClearAllFilters` — those have no dedicated
-callback yet. Persist sort/filter state separately if you need it.
+callback yet. For filters, use `set_on_filter_changed` (see
+[Reacting to filter changes](/features/filtering#reacting-to-filter-changes)).
+Persist sort state separately if you need it.
 
 It also fires on `CommitColumnResize` (once at mouseup), **not** on every
 intermediate `ResizeColumn` during a drag — so writes to localStorage

@@ -65,9 +65,15 @@ pub struct PageFetchRequest {
     pub page_num: u64,
     pub page_size: u64,
     pub sort: Option<SortState>,
-    pub filters: HashMap<String, String>,
+    /// Column conditions (operator + value), keyed by column.
+    pub filters: HashMap<String, FilterCondition>,
+    /// Checklist values per column; an empty set matches no rows.
+    pub value_filters: BTreeMap<String, BTreeSet<String>>,
 }
 ```
+
+Read the fields to build the URL or body; the struct is `#[non_exhaustive]`,
+so new fields can be added without breaking your code.
 
 The fetcher automatically:
 - Checks which pages are needed for the current viewport
